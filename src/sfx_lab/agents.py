@@ -15,8 +15,11 @@ class Agent(Protocol):
 
 
 def safe_message(message: str) -> str:
+    # Only redact values long enough to be real secrets; short flags like
+    # "true"/"1" live in SECRET-named vars (HERMES_REDACT_SECRETS) and would
+    # corrupt JSON if replaced.
     for key, value in os.environ.items():
-        if value and ("KEY" in key or "TOKEN" in key or "SECRET" in key):
+        if value and len(value) >= 8 and ("KEY" in key or "TOKEN" in key or "SECRET" in key):
             message = message.replace(value, "[redacted]")
     return message
 
