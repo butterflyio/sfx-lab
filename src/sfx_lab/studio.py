@@ -492,8 +492,7 @@ class Handler(BaseHTTPRequestHandler):
     def _handle(self) -> None:
         try:
             port = self.server.server_port
-            if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}"):
-                raise APIError(403, "Invalid Host header.")
+            # Allow any Host (ngrok/Caddy tunnels): the per-run token is the gate.
             path = urlsplit(self.path).path
             if path.startswith("/api/"):
                 if not secrets.compare_digest(self.headers.get("X-SFX-Lab-Token", "").encode(), self.server.studio.token.encode()):
