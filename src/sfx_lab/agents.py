@@ -58,6 +58,33 @@ class ClaudeCLI:
         return data["result"]
 
 
+class OpenRouter:
+    """Drop-in agent using any OpenRouter model (Hermes' default provider)."""
+
+    def __init__(self, model: str = "") -> None:
+        self.model = model or "deepseek/deepseek-v4-flash-0731"
+
+    def ask(self, prompt: str) -> str:
+        key = os.environ.get("OPENROUTER_API_KEY")
+        if not key:
+            raise RuntimeError("Set OPENROUTER_API_KEY (environment or <lab>/.env).")
+        body = {"model": self.model, "max_tokens": 4000,
+                "messages": [{"role": "user", "content": prompt}]}
+        request = urllib.request.Request(
+            "https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
+            headers={"Authorization": f"Bearer {key}", "content-type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                data = json.load(response)
+        except urllib.error.HTTPError as error:
+            detail = safe_message(error.read().decode("utf-8", errors="replace"))[:300]
+            raise RuntimeError(f"OpenRouter {error.code}: {detail}") from error
+        try:
+            return data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as error:
+            raise RuntimeError(f"OpenRouter returned no text: {str(data)[:300]}") from error
+
+
 class AnthropicAPI:
     def __init__(self, model: str = "") -> None:
         self.model = model or "claude-haiku-5-5"
@@ -82,7 +109,7 @@ class AnthropicAPI:
 
 
 def load_agent(name: str, model: str = "") -> Agent:
-    classes = {"claude-cli": ClaudeCLI, "anthropic-api": AnthropicAPI}
+    classes = {"claude-cli": ClaudeCLI, "anthropic-api": AnthropicAPI, "openrouter": OpenRouter}
     if name not in classes:
         raise ValueError(f"Unknown agent: {name}")
     return classes[name](model)

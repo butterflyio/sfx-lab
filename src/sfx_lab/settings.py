@@ -10,11 +10,18 @@ from .lab import Lab, atomic_write, read_text, write_json
 from .ratings import LOG_LOCK
 from .projects import defaults, get_project, project_path, validate_defaults
 
-KEYS = {"elevenlabs": "ELEVENLABS_API_KEY", "anthropic": "SFX_LAB_ANTHROPIC_KEY"}
+KEYS = {"elevenlabs": "ELEVENLABS_API_KEY", "anthropic": "SFX_LAB_ANTHROPIC_KEY", "openrouter": "OPENROUTER_API_KEY"}
 
 
 def key_status() -> dict[str, str]:
-    return {name: "connected" if os.environ.get(key) or (name == "anthropic" and os.environ.get("ANTHROPIC_API_KEY")) else "missing"
+    def connected(name: str, key: str) -> bool:
+        if os.environ.get(key):
+            return True
+        if name == "anthropic" and os.environ.get("ANTHROPIC_API_KEY"):
+            return True
+        return False
+
+    return {name: "connected" if connected(name, key) else "missing"
             for name, key in KEYS.items()}
 
 
@@ -31,8 +38,8 @@ def settings(lab: Lab) -> dict[str, Any]:
 def save_settings(lab: Lab, data: dict[str, Any]) -> None:
     values = validate_defaults(data.get("defaults", {}))
     agent = data.get("agent", lab.config["agent"])
-    if agent not in ("claude-cli", "anthropic-api"):
-        raise ValueError("Choose Claude Code login or Anthropic key.")
+    if agent not in ("claude-cli", "anthropic-api", "openrouter"):
+        raise ValueError("Choose Claude Code login, Anthropic key or OpenRouter key.")
     with LOG_LOCK:
         project = get_project(lab)
         write_json(project_path(lab, lab.project), project | {"defaults": project["defaults"] | values})

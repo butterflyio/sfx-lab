@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "generator": "elevenlabs",
+  "agent": "claude-cli",
+  "model": "",
+  "taste_file": "taste.md",
+  "batches_dir": "batches",
+  "audio_dir": "audio",
+  "embed": "obsidian",
+  "explore": 0.3,
+  "max_usd": 0.5,
+  "batch_size": 6,
+  "frontmatter": {},
+  "sheets": false
+}

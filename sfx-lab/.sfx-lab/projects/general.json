@@ -1,0 +1,18 @@
+{
+  "name": "General",
+  "slug": "general",
+  "created": "2026-12-29T11:46:14.708697",
+  "defaults": {
+    "kind": "sfx",
+    "influence": [
+      0,
+      1
+    ],
+    "length": null,
+    "batch_size": 6,
+    "explore": 0.3,
+    "max_usd": 0.5
+  },
+  "description": "",
+  "taste_file": "taste.md"
+}

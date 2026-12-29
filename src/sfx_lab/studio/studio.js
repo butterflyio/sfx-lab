@@ -845,10 +845,11 @@ async function openSettings() {
       <div class="row2">${field("influenceLow", "Influence minimum", d.influence[0], 'type="number" min="0" max="1" step="0.01" required')}${field("influenceHigh", "Influence maximum", d.influence[1], 'type="number" min="0" max="1" step="0.01" required')}</div>
       <label class="switch"><input id="autoLength" type="checkbox" ${d.length ? "" : "checked"}>Let the model choose length</label>
       <div class="row2">${field("lengthLow", "Length minimum (s)", d.length?.[0] ?? 0.5, 'type="number" min="0.5" max="30" step="0.1" required')}${field("lengthHigh", "Length maximum (s)", d.length?.[1] ?? 30, 'type="number" min="0.5" max="30" step="0.1" required')}</div>
-      <div class="field"><label for="agentChoice">Planning and learning</label><div class="select"><select id="agentChoice">${value.claude_available ? `<option value="claude-cli" ${value.agent === "claude-cli" ? "selected" : ""}>Claude Code login</option>` : ""}<option value="anthropic-api" ${value.agent === "anthropic-api" ? "selected" : ""}>Anthropic key</option></select></div></div>
+      <div class="field"><label for="agentChoice">Planning and learning</label><div class="select"><select id="agentChoice">${value.claude_available ? `<option value="claude-cli" ${value.agent === "claude-cli" ? "selected" : ""}>Claude Code login</option>` : ""}<option value="openrouter" ${value.agent === "openrouter" ? "selected" : ""}>OpenRouter key</option><option value="anthropic-api" ${value.agent === "anthropic-api" ? "selected" : ""}>Anthropic key</option></select></div></div>
       <div class="eyebrow">Keys · saved locally</div>
       ${field("elevenlabsKey", "ElevenLabs · " + value.keys.elevenlabs, "", 'type="password" autocomplete="new-password" placeholder="Leave blank to keep current key"')}
       ${field("anthropicKey", "Anthropic (optional) · " + value.keys.anthropic, "", 'type="password" autocomplete="new-password" placeholder="Leave blank to keep current key"')}
+      ${field("openrouterKey", "OpenRouter (optional) · " + value.keys.openrouter, "", 'type="password" autocomplete="new-password" placeholder="Leave blank to keep current key"')}
     </div><div class="m-f"><span class="muted">Defaults apply to this project</span><button class="btn primary" type="submit">Save settings</button></div></form></div>`;
   $("#defaultKind").focus();
   $("#settingsForm").onsubmit = async e => {
@@ -857,8 +858,9 @@ async function openSettings() {
       const keys = {};
       if ($("#elevenlabsKey").value) keys.elevenlabs = $("#elevenlabsKey").value;
       if ($("#anthropicKey").value) keys.anthropic = $("#anthropicKey").value;
+      if ($("#openrouterKey").value) keys.openrouter = $("#openrouterKey").value;
       if (Object.keys(keys).length) await api("/api/settings/keys", keys, "PUT");
-      $("#elevenlabsKey").value = ""; $("#anthropicKey").value = "";
+      $("#elevenlabsKey").value = ""; $("#anthropicKey").value = ""; $("#openrouterKey").value = "";
       await api("/api/settings", {agent:$("#agentChoice").value, defaults:{kind:$("#defaultKind").value, batch_size:+$("#defaultCount").value, explore:+$("#defaultExplore").value, max_usd:+$("#defaultCap").value, influence:[+$("#influenceLow").value, +$("#influenceHigh").value], length:$("#autoLength").checked ? null : [+$("#lengthLow").value, +$("#lengthHigh").value]}}, "PUT");
       await refresh(); closeOv(); toast("Settings saved");
     } catch (error) { toast(error.message); button.disabled = false; }

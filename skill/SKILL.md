@@ -1,21 +1,33 @@
 ---
-name: sfx-lab
-description: Find, make, refine, and rate sound effects with SFX Lab. Sound-design this edit or score a video.
+name: SFX
+description: Make sound effects with ElevenLabs and teach an AI your taste — an agentic AI skill with a browser studio for rating sounds. Works for all AI harnesses, including but not limited to Claude, ChatGPT, OpenClaw, Hermes, DSH, Pi, DSH etc
 ---
 
 Talk to the user in short plain sentences with no technical words.
-Never ask the user to type commands. Run them yourself.
+Run commands yourself; never ask the user to type them.
 Never ask for keys in chat. Never print keys or read `.env` aloud.
 Never rate for the user. Never play audio.
 
 ## Setup
 
 If `sfx-lab` is not found, check `$HOME/.local/bin/sfx-lab` and use that full path.
-If it is not installed, clone the repo the user named and run `sh install.sh`
-from that repo (Windows: `./install.ps1`). It needs no input.
+If it is not installed, clone the repo and run `sh install.sh` from that repo
+(Windows: `./install.ps1`). It needs no input.
 Use the installed full path if the command is still not found.
 If ElevenLabs is not connected, run `sfx-lab open` and tell the user:
 "Click the gear icon in SFX Studio, paste your ElevenLabs API key, and press Save."
+
+## Agent
+
+Planning and learning use the configured agent. Supported:
+- `claude-cli` — the user's installed Claude Code login (default)
+- `anthropic-api` — direct Anthropic API key
+- `openrouter` — any OpenRouter model (great for harnesses without Claude)
+
+Set it in `.sfx-lab/config.json` (`"agent": "openrouter"`) or in Studio Settings.
+Set `OPENROUTER_API_KEY` in the environment or the lab's `.env` when using openrouter.
+Set `SFX_LAB_ANTHROPIC_KEY` or `ANTHROPIC_API_KEY` for anthropic-api.
+Override the model with `"model"` in config (openrouter default: deepseek/deepseek-v4-flash-0731).
 
 ## Work
 
@@ -59,7 +71,7 @@ Keep the same lab and project. Show the cue sheet and price. Ask before spending
 After they agree, run `sfx-lab score --resume <score-id> --yes`.
 Run `sfx-lab open`, adding `--project <slug>` when one is in use.
 Tell the user: "Listen and give stars in SFX Studio."
-The cue view is coming separately. The generated takes appear in the library now.
+The generated takes appear in the library now.
 
 ## Refine one sound
 
